@@ -1,0 +1,714 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/routing/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/animated_reveal.dart';
+import '../../core/widgets/bookmark_button.dart';
+import '../../data/clause_data.dart';
+import '../../data/glossary_data.dart';
+import '../../data/guide_data.dart';
+import '../../data/models/agreement_clause.dart';
+import '../../data/models/glossary_term.dart';
+import '../../state/learning_controller.dart';
+
+/// Locally persisted bookmarks for glossary terms, rights guides and clauses.
+class SavedScreen extends StatefulWidget {
+  const SavedScreen({
+    super.key,
+    this.onBrowseGlossary,
+    this.onBrowseLearn,
+  });
+
+  final VoidCallback? onBrowseGlossary;
+  final VoidCallback? onBrowseLearn;
+
+  @override
+  State<SavedScreen> createState() => _SavedScreenState();
+}
+
+class _SavedScreenState extends State<SavedScreen> {
+  int _filter = 0;
+
+  static const List<String> _filters = <String>[
+    'All',
+    'Terms',
+    'Rights & Duties',
+    'Clauses',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final LearningController learning = context.watch<LearningController>();
+
+    final List<String> termIds = learning.savedIdsOf(BookmarkKind.term);
+    final List<String> guideIds = learning.savedIdsOf(BookmarkKind.guide);
+    final List<String> clauseIds = learning.savedIdsOf(BookmarkKind.clause);
+
+    final List<GlossaryTerm> savedTerms = termIds
+        .map(termById)
+        .whereType<GlossaryTerm>()
+        .toList(growable: false);
+    final List<GuideTopic> savedGuides = guideIds
+        .map(guideById)
+        .whereType<GuideTopic>()
+        .toList(growable: false);
+    final List<AgreementClause> savedClauses = clauseIds
+        .map(clauseById)
+        .whereType<AgreementClause>()
+        .toList(growable: false);
+
+    final int total =
+        savedTerms.length + savedGuides.length + savedClauses.length;
+    final bool showTerms = _filter == 0 || _filter == 1;
+    final bool showGuides = _filter == 0 || _filter == 2;
+    final bool showClauses = _filter == 0 || _filter == 3;
+
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1140),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Reveal(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    'Saved',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineLarge
+                                        ?.copyWith(
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Your bookmarked terms, rights guides and clauses — stored on this device.',
+                                    style:
+                                        Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: p.goldSoft,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: p.gold.withValues(alpha: 0.28),
+                                ),
+                              ),
+                              child: Column(
+                                children: <Widget>[
+                                  Text(
+                                    '$total',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          fontSize: 18,
+                                          color: Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? p.gold
+                                              : p.navy,
+                                        ),
+                                  ),
+                                  Text(
+                                    'saved',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? p.gold
+                                              : p.navy,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
+                        child: Row(
+                          children: List<Widget>.generate(_filters.length, (int i) {
+                            final bool active = _filter == i;
+                            final List<int> counts = <int>[
+                              total,
+                              savedTerms.length,
+                              savedGuides.length,
+                              savedClauses.length,
+                            ];
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                right: i == _filters.length - 1 ? 0 : 8,
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(100),
+                                onTap: () => setState(() => _filter = i),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 15,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: active ? AppColors.navy : p.surface,
+                                    borderRadius: BorderRadius.circular(100),
+                                    border: Border.all(
+                                      color: active
+                                          ? AppColors.gold
+                                          : p.border,
+                                      width: active ? 1.4 : 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${_filters[i]} (${counts[i]})',
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: active
+                                          ? Colors.white
+                                          : p.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (total == 0)
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1140),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _EmptyState(
+                      onBrowseGlossary: widget.onBrowseGlossary,
+                      onBrowseLearn: widget.onBrowseLearn,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else if ((_filter == 1 && savedTerms.isEmpty) ||
+              (_filter == 2 && savedGuides.isEmpty) ||
+              (_filter == 3 && savedClauses.isEmpty))
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1140),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _FilterEmpty(filter: _filters[_filter]),
+                  ),
+                ),
+              ),
+            )
+          else
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1140),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        if (showTerms && savedTerms.isNotEmpty) ...<Widget>[
+                          _GroupLabel(
+                            icon: Icons.menu_book_rounded,
+                            label: 'Glossary terms',
+                            count: savedTerms.length,
+                          ),
+                          const SizedBox(height: 10),
+                          for (int i = 0; i < savedTerms.length; i++) ...<Widget>[
+                            _SavedTermTile(term: savedTerms[i]),
+                            if (i != savedTerms.length - 1)
+                              const SizedBox(height: 10),
+                          ],
+                          const SizedBox(height: 22),
+                        ],
+                        if (showGuides && savedGuides.isNotEmpty) ...<Widget>[
+                          _GroupLabel(
+                            icon: Icons.verified_user_rounded,
+                            label: 'Rights & responsibilities',
+                            count: savedGuides.length,
+                          ),
+                          const SizedBox(height: 10),
+                          for (int i = 0; i < savedGuides.length; i++) ...<Widget>[
+                            _SavedGuideTile(topic: savedGuides[i]),
+                            if (i != savedGuides.length - 1)
+                              const SizedBox(height: 10),
+                          ],
+                          const SizedBox(height: 22),
+                        ],
+                        if (showClauses && savedClauses.isNotEmpty) ...<Widget>[
+                          _GroupLabel(
+                            icon: Icons.balance_rounded,
+                            label: 'Agreement clauses',
+                            count: savedClauses.length,
+                          ),
+                          const SizedBox(height: 10),
+                          for (int i = 0; i < savedClauses.length; i++) ...<Widget>[
+                            _SavedClauseTile(clause: savedClauses[i]),
+                            if (i != savedClauses.length - 1)
+                              const SizedBox(height: 10),
+                          ],
+                          const SizedBox(height: 22),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          const SliverToBoxAdapter(child: SizedBox(height: 36)),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel({
+    required this.icon,
+    required this.label,
+    required this.count,
+  });
+
+  final IconData icon;
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 17, color: p.gold),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '· $count',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class _SavedTermTile extends StatelessWidget {
+  const _SavedTermTile({required this.term});
+
+  final GlossaryTerm term;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final GlossaryCategory category = categoryById(term.categoryId);
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: p.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: p.shadow,
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => Navigator.of(context).pushNamed(
+            AppRoutes.term,
+            arguments: term.id,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: category.accent.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(category.icon, color: category.accent, size: 21),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        term.term,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        category.name,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: category.accent,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        term.simpleExplanation,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                BookmarkButton(termId: term.id, size: 38),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedGuideTile extends StatelessWidget {
+  const _SavedGuideTile({required this.topic});
+
+  final GuideTopic topic;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Color accent =
+        topic.isRight ? const Color(0xFF1F8A70) : const Color(0xFF2E5FA8);
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: p.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: p.shadow,
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => Navigator.of(context).pushNamed(
+            AppRoutes.guide,
+            arguments: topic.id,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(topic.icon, color: accent, size: 21),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        topic.isRight ? 'EMPLOYEE RIGHT' : 'EMPLOYER DUTY',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.7,
+                          color: accent,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        topic.title,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        topic.summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                BookmarkButton(
+                  termId: topic.id,
+                  kind: BookmarkKind.guide,
+                  size: 38,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedClauseTile extends StatelessWidget {
+  const _SavedClauseTile({required this.clause});
+
+  final AgreementClause clause;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: p.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: p.shadow,
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => Navigator.of(context).pushNamed(
+            AppRoutes.clause,
+            arguments: clause.id,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: p.goldSoft,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(clause.icon, color: p.gold, size: 21),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        clause.title,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        clause.simpleMeaning,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                BookmarkButton(
+                  termId: clause.id,
+                  kind: BookmarkKind.clause,
+                  size: 38,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    this.onBrowseGlossary,
+    this.onBrowseLearn,
+  });
+
+  final VoidCallback? onBrowseGlossary;
+  final VoidCallback? onBrowseLearn;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        children: <Widget>[
+          Container(
+            width: 78,
+            height: 78,
+            decoration: BoxDecoration(
+              color: p.goldSoft,
+              shape: BoxShape.circle,
+              border: Border.all(color: p.gold.withValues(alpha: 0.3)),
+            ),
+            child: Icon(
+              Icons.bookmark_border_rounded,
+              size: 36,
+              color: p.gold,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'Nothing saved yet',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Text(
+              'Tap the bookmark icon on any glossary term, employee rights guide or agreement clause to keep it here for quick revision.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            children: <Widget>[
+              if (onBrowseGlossary != null)
+                FilledButton.icon(
+                  onPressed: onBrowseGlossary,
+                  icon: const Icon(Icons.menu_book_rounded, size: 18),
+                  label: const Text('Browse glossary'),
+                ),
+              if (onBrowseLearn != null)
+                OutlinedButton.icon(
+                  onPressed: onBrowseLearn,
+                  icon: const Icon(Icons.school_rounded, size: 18),
+                  label: const Text('Explore learning'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterEmpty extends StatelessWidget {
+  const _FilterEmpty({required this.filter});
+
+  final String filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        children: <Widget>[
+          Icon(Icons.bookmark_border_rounded, size: 36, color: p.textMuted),
+          const SizedBox(height: 10),
+          Text(
+            'No saved items in "$filter" yet.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Bookmark something from this category and it will appear here.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}

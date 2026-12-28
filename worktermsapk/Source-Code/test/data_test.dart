@@ -1,0 +1,175 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:workterms/data/category_data.dart';
+import 'package:workterms/data/clause_data.dart';
+import 'package:workterms/data/glossary_data.dart';
+import 'package:workterms/data/guide_data.dart';
+import 'package:workterms/data/models/glossary_term.dart';
+import 'package:workterms/data/models/work_scenario.dart';
+import 'package:workterms/data/quiz_data.dart';
+import 'package:workterms/data/scenario_data.dart';
+
+void main() {
+  group('Glossary data', () {
+    test('contains at least 100 uniquely identified terms', () {
+      expect(kGlossaryTerms.length, greaterThanOrEqualTo(100));
+      final Set<String> ids = kGlossaryTerms.map((GlossaryTerm t) => t.id).toSet();
+      expect(ids.length, kGlossaryTerms.length);
+    });
+
+    test('every term has complete learning content and a valid category', () {
+      final Set<String> categoryIds =
+          kCategories.map((GlossaryCategory c) => c.id).toSet();
+      for (final GlossaryTerm term in kGlossaryTerms) {
+        expect(term.term.trim(), isNotEmpty, reason: term.id);
+        expect(categoryIds.contains(term.categoryId), isTrue, reason: term.id);
+        expect(term.simpleExplanation.trim(), isNotEmpty, reason: term.id);
+        expect(term.definition.trim(), isNotEmpty, reason: term.id);
+        expect(term.example.trim(), isNotEmpty, reason: term.id);
+        expect(term.importanceNote.trim(), isNotEmpty, reason: term.id);
+        expect(term.keyPoints, isNotEmpty, reason: term.id);
+      }
+    });
+
+    test('every related term reference resolves to an existing term', () {
+      for (final GlossaryTerm term in kGlossaryTerms) {
+        for (final String related in term.relatedTerms) {
+          expect(
+            termById(related),
+            isNotNull,
+            reason: '${term.id} references missing related term "$related"',
+          );
+          expect(related, isNot(term.id), reason: '${term.id} self-reference');
+        }
+      }
+    });
+
+    test('includes the core required employment terms', () {
+      final String all = kGlossaryTerms
+          .map((GlossaryTerm t) => t.term.toLowerCase())
+          .join(' | ');
+      for (final String required in <String>[
+        'salary',
+        'probation',
+        'overtime',
+        'notice period',
+        'termination',
+        'employment contract',
+      ]) {
+        expect(all, contains(required));
+      }
+    });
+
+    test('search ranks exact and title matches and handles empty/no results', () {
+      expect(searchGlossary('').isEmpty, isTrue);
+      expect(searchGlossary('zzzzqqqq').isEmpty, isTrue);
+
+      final List<GlossaryTerm> ctc = searchGlossary('ctc');
+      expect(ctc, isNotEmpty);
+      expect(ctc.first.id, 'ctc');
+
+      final List<GlossaryTerm> probation = searchGlossary('probation');
+      expect(probation, isNotEmpty);
+      expect(probation.first.term.toLowerCase(), contains('probation'));
+
+      final List<GlossaryTerm> notice = searchGlossary('notice period');
+      expect(notice, isNotEmpty);
+      expect(
+        notice.any((GlossaryTerm t) => t.id == 'notice-period'),
+        isTrue,
+      );
+
+      expect(searchGlossary('overtime').isNotEmpty, isTrue);
+      expect(searchGlossary('salary', limit: 3).length, lessThanOrEqualTo(3));
+    });
+
+    test('suggestions respond to prefixes and respect limits', () {
+      expect(searchSuggestions('').isEmpty, isTrue);
+      final List<String> suggestions = searchSuggestions('pro', limit: 4);
+      expect(suggestions.length, lessThanOrEqualTo(4));
+      expect(suggestions, isNotEmpty);
+      expect(
+        suggestions.any((String s) => s.toLowerCase().startsWith('pro')),
+        isTrue,
+      );
+    });
+
+    test('term of the day is deterministic and featured', () {
+      final DateTime date = DateTime(2026, 3, 14);
+      final GlossaryTerm first = termOfTheDay(date);
+      final GlossaryTerm second = termOfTheDay(DateTime(2026, 3, 14, 22));
+      expect(first.id, second.id);
+      expect(first.featured, isTrue);
+    });
+
+    test('category helpers agree with the glossary', () {
+      int total = 0;
+      for (final GlossaryCategory category in kCategories) {
+        final List<GlossaryTerm> terms = termsInCategory(category.id);
+        expect(terms, isNotEmpty);
+        expect(categoryTermCount(category.id), terms.length);
+        expect(categoryById(category.id).id, category.id);
+        total += terms.length;
+      }
+      expect(total, kGlossaryTerms.length);
+    });
+  });
+
+  group('Learning content data', () {
+    test('rights, responsibilities, clauses and scenarios are complete', () {
+      expect(kEmployeeRights.length, 5);
+      expect(kEmployerResponsibilities.length, 5);
+      expect(kAllGuides.length, 10);
+      expect(kAgreementClauses.length, 10);
+      expect(kWorkScenarios.length, 10);
+
+      final Set<String> guideIds = <String>{};
+      for (final GuideTopic guide in kAllGuides) {
+        expect(guideIds.add(guide.id), isTrue, reason: guide.id);
+        expect(guide.points, isNotEmpty);
+        expect(guide.summary.trim(), isNotEmpty);
+        expect(guide.example.trim(), isNotEmpty);
+        expect(guideById(guide.id)?.id, guide.id);
+      }
+
+      final Set<String> clauseIds = <String>{};
+      for (final dynamic clause in kAgreementClauses) {
+        final String id = clause.id as String;
+        expect(clauseIds.add(id), isTrue, reason: id);
+        expect(clauseById(id)?.id, id);
+        expect(termById(clause.termId as String), isNotNull,
+            reason: '${clause.id} links to missing term ${clause.termId}');
+        expect((clause.keyPoints as List<String>), isNotEmpty);
+      }
+
+      final Set<String> scenarioIds = <String>{};
+      for (final WorkScenario scenario in kWorkScenarios) {
+        expect(scenarioIds.add(scenario.id), isTrue, reason: scenario.id);
+        expect(scenarioById(scenario.id)?.id, scenario.id);
+        expect(scenario.choices.length, greaterThanOrEqualTo(2));
+        expect(scenario.bestChoiceIndex, inInclusiveRange(0, scenario.choices.length - 1));
+        expect(scenario.explanation.trim(), isNotEmpty);
+        for (final String termId in scenario.relatedTerms) {
+          expect(termById(termId), isNotNull,
+              reason: '${scenario.id} references missing term $termId');
+        }
+      }
+    });
+
+    test('quiz has 20 valid questions with explanations', () {
+      expect(kQuizQuestions.length, 20);
+      final Set<String> ids = <String>{};
+      for (final dynamic question in kQuizQuestions) {
+        final String id = question.id as String;
+        expect(ids.add(id), isTrue);
+        expect((question.options as List<String>).length, greaterThanOrEqualTo(2));
+        expect(question.correctIndex as int,
+            inInclusiveRange(0, (question.options as List<String>).length - 1));
+        expect((question.explanation as String).trim(), isNotEmpty);
+        if (question.termId != null) {
+          expect(termById(question.termId as String), isNotNull,
+              reason: '${question.id} links to missing term ${question.termId}');
+        }
+      }
+    });
+  });
+}
