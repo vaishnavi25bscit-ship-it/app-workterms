@@ -1,6 +1,7 @@
 import 'package:workterms/data/content/category_data.dart';
 import 'package:workterms/data/models/glossary_term.dart';
 import 'package:workterms/data/content/terms/contracts_terms.dart';
+import 'package:workterms/data/content/terms/leave_terms.dart';
 import 'package:workterms/data/content/terms/policies_terms.dart';
 import 'package:workterms/data/content/terms/rights_terms.dart';
 import 'package:workterms/data/content/terms/salary_terms.dart';
@@ -10,6 +11,7 @@ import 'package:workterms/data/content/terms/termination_terms.dart';
 final List<GlossaryTerm> kGlossaryTerms = <GlossaryTerm>[
   ...kContractTerms,
   ...kSalaryTerms,
+  ...kLeaveTerms,
   ...kRightsTerms,
   ...kPolicyTerms,
   ...kTerminationTerms,

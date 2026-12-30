@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:workterms/app/routing/app_routes.dart';
 import 'package:workterms/core/theme/app_colors.dart';
 import 'package:workterms/core/widgets/animated_reveal.dart';
 import 'package:workterms/data/content/category_data.dart';
@@ -165,10 +166,8 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                       ],
                       const SizedBox(height: 22),
                       _CategoryStrip(
-                        selectedCategory: _selectedCategory,
-                        onSelected: (String? id) {
-                          setState(() => _selectedCategory = id);
-                        },
+                        onOpen: (String id) =>
+                            AppNavigator.toCategory(context, id),
                       ),
                       const SizedBox(height: 22),
                       Row(
@@ -579,110 +578,96 @@ class _RecentSearches extends StatelessWidget {
 }
 
 class _CategoryStrip extends StatelessWidget {
-  const _CategoryStrip({
-    required this.selectedCategory,
-    required this.onSelected,
-  });
+  const _CategoryStrip({required this.onOpen});
 
-  final String? selectedCategory;
-  final ValueChanged<String?> onSelected;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text('Browse by category', style: Theme.of(context).textTheme.titleSmall),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                'Explore by category',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
             Text(
-              'Tap to filter',
+              '${kCategories.length} collections',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            children: <Widget>[
-              _FilterCard(
-                title: 'All terms',
-                subtitle: '$totalGlossaryCount terms',
-                icon: Icons.grid_view_rounded,
-                accent: p.gold,
-                selected: selectedCategory == null,
-                onTap: () => onSelected(null),
-              ),
-              for (final GlossaryCategory category in kCategories) ...<Widget>[
-                const SizedBox(width: 10),
-                _FilterCard(
-                  title: category.shortName,
-                  subtitle: '${categoryTermCount(category.id)} terms',
-                  icon: category.icon,
-                  accent: category.accent,
-                  selected: selectedCategory == category.id,
-                  onTap: () => onSelected(category.id),
-                ),
-              ],
-            ],
-          ),
+        const SizedBox(height: 4),
+        Text(
+          'Pick a collection to see every term inside it, with descriptions and examples.',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double width = constraints.maxWidth;
+            final int columns = width >= 980 ? 3 : (width >= 620 ? 2 : 1);
+            const double gap = 12;
+            final double cardWidth = (width - gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: kCategories.map((GlossaryCategory category) {
+                return SizedBox(
+                  width: cardWidth,
+                  child: _CategoryExploreCard(
+                    category: category,
+                    count: categoryTermCount(category.id),
+                    onTap: () => onOpen(category.id),
+                  ),
+                );
+              }).toList(growable: false),
+            );
+          },
         ),
       ],
     );
   }
 }
 
-class _FilterCard extends StatelessWidget {
-  const _FilterCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.accent,
-    required this.selected,
+class _CategoryExploreCard extends StatelessWidget {
+  const _CategoryExploreCard({
+    required this.category,
+    required this.count,
     required this.onTap,
   });
 
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color accent;
-  final bool selected;
+  final GlossaryCategory category;
+  final int count;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final Color accent = category.accent;
     return PressableScale(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        width: 148,
-        padding: const EdgeInsets.all(13),
+      child: Container(
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: selected
-              ? const LinearGradient(
-                  colors: <Color>[Color(0xFF0B2349), Color(0xFF16407A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: selected ? null : p.surface,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(
-            color: selected ? AppColors.gold.withValues(alpha: 0.7) : p.border,
-            width: selected ? 1.4 : 1,
+          gradient: LinearGradient(
+            colors: <Color>[
+              Color.lerp(p.surface, accent, 0.10)!,
+              p.surface,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: accent.withValues(alpha: 0.24)),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: selected
-                  ? AppColors.navy.withValues(alpha: 0.22)
-                  : p.shadow,
-              blurRadius: selected ? 20 : 12,
+              color: p.shadow,
+              blurRadius: 18,
               offset: const Offset(0, 8),
             ),
           ],
@@ -693,48 +678,71 @@ class _FilterCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: selected
-                        ? AppColors.gold.withValues(alpha: 0.18)
-                        : accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(11),
+                    color: accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 17,
-                    color: selected ? AppColors.goldBright : accent,
-                  ),
+                  child: Icon(category.icon, size: 21, color: accent),
                 ),
                 const Spacer(),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    size: 17,
-                    color: AppColors.goldBright,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
                   ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    '$count terms',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
-              title,
+              category.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: selected ? Colors.white : p.textPrimary,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 5),
             Text(
-              subtitle,
+              category.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 10.5,
-                    color: selected
-                        ? Colors.white.withValues(alpha: 0.65)
-                        : p.textMuted,
+                    fontSize: 11.5,
+                    height: 1.45,
+                    color: p.textSecondary,
                   ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Text(
+                  'Explore terms',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward_rounded, size: 15, color: accent),
+              ],
             ),
           ],
         ),
@@ -742,7 +750,6 @@ class _FilterCard extends StatelessWidget {
     );
   }
 }
-
 class _QuickSearchChips extends StatelessWidget {
   const _QuickSearchChips({
     required this.onSelected,

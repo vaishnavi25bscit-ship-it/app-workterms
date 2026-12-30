@@ -43,7 +43,7 @@ const List<GlossaryTerm> kPolicyTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'leave-policy',
     term: 'Leave Policy',
-    categoryId: 'policies',
+    categoryId: 'leave',
     simpleExplanation: 'The rules for taking time off, accrual, carry-forward and approvals.',
     definition:
         'A leave policy sets out the types of leave available, such as earned leave, sick leave, casual leave and maternity leave, how they accrue, carry-forward limits, approval processes, documentation requirements and encashment rules. Statutory leave continues to apply even if the policy is silent.',
@@ -424,7 +424,7 @@ const List<GlossaryTerm> kPolicyTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'leave-without-pay',
     term: 'Leave Without Pay (LWP)',
-    categoryId: 'policies',
+    categoryId: 'leave',
     simpleExplanation: 'Time off approved when you have no paid leave left; salary is deducted for those days.',
     definition:
         'Leave Without Pay is an approved absence from work for which the employee receives no salary. Employers usually grant it when paid leave balances are exhausted or for long personal reasons, subject to manager and HR approval. LWP days can reduce monthly salary proportionately and may affect continuous-service calculations.',

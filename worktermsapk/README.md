@@ -121,7 +121,7 @@ works without an internet connection.
 - Hero card with learning statistics and a glossary search call-to-action.
 - Search shortcut and popular-term chips.
 - **Term of the day** — deterministic daily pick from featured terms.
-- Responsive grid of all five categories with term counts and mastery bars.
+- Responsive grid of all six categories with term counts and mastery bars.
 - **Recently viewed** terms shelf (up to 12 unique terms, newest first).
 - Quick-learning tiles for Employee Rights, Employer Responsibilities, Agreement Clauses,
   Real-life Scenarios and the Knowledge Quiz.
@@ -130,7 +130,7 @@ works without an internet connection.
 
 ### 4. Searchable glossary with category filtering
 
-- **113 unique plain-language employment terms** across **5 categories**:
+- **123 unique plain-language employment terms** across **6 categories**:
 
 | Category ID | Category | Terms |
 |---|---|---|
@@ -147,7 +147,7 @@ works without an internet connection.
 - **Suggestions:** up to five term-title suggestions while typing with the field focused.
 - **Search history:** locally persisted, case-insensitively de-duplicated, newest first,
   capped at 8 entries; individual removal and clear-all supported.
-- **Category filtering:** horizontal strip with **All** and the five categories; search
+- **Category filtering:** horizontal strip with **All** and the six categories; search
   results are narrowed when a category is active.
 - **Reset** clears the query and category filter.
 - **No-results state** with a clear/reset action and suggested terms.
@@ -208,7 +208,7 @@ The **Learn** tab contains four sections plus a quiz banner and per-section prog
 - Quiz card: attempts, best score, last score, best score out of 20 and **Start/Retake**.
 - Module completion bars for Employee Rights, Employer Responsibilities, Agreement
   Clauses, Real-life Scenarios and Glossary mastery.
-- Category mastery: understood terms out of total for each of the five categories.
+- Category mastery: understood terms out of total for each of the six categories.
 - **10 achievements:** First Steps, Term Explorer, Rights Champion, Fair Employer, Clause
   Reader, Scenario Solver, Quiz Starter, High Scorer, Bookmark Collector and Quiz Master,
   with locked/unlocked states and an unlocked count.
@@ -240,7 +240,7 @@ The **Learn** tab contains four sections plus a quiz banner and per-section prog
 | User group | How they use WORKTERMS | How they benefit |
 |---|---|---|
 | **Students / early-career starters** | Look up internship, stipend, probation, CTC, bond and notice-period terms before accepting an internship or first job; practise with the quiz and scenarios. | Start careers understanding offer letters and workplace expectations instead of signing documents they do not fully understand. |
-| **Job seekers** | Search the 120-term glossary, read agreement-clause lessons, compare salary/benefit wording and save terms for quick revision while interviewing. | Ask better questions about salary structure, probation, notice periods and termination before accepting an offer. |
+| **Job seekers** | Search the 123-term glossary, read agreement-clause lessons, compare salary/benefit wording and save terms for quick revision while interviewing. | Ask better questions about salary structure, probation, notice periods and termination before accepting an offer. |
 | **Employees / citizens at work** | Read employee-rights and employer-responsibility guides, explore real-life scenarios and track progress in the Progress tab. | Understand everyday workplace protections and fair employer duties, and know what to check when something at work feels unclear. |
 | **Workers in small enterprises, including farmers who hire or are hired under written terms** | Use the glossary and clause lessons for basic wage, working-hours, leave and termination terminology. | Gain plain-language awareness of common employment terms. WORKTERMS has no farmer-specific, agriculture-scheme or subsidy content. |
 | **Lifelong learners / trainers** | Use the 20-question quiz, achievements, bookmarks and progress dashboard for self-study or guided workplace-awareness sessions. | Learn at their own pace offline and measure progress across modules. |

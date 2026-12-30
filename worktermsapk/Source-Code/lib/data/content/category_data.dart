@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:workterms/data/models/glossary_term.dart';
 
-/// The five pillars of the WORKTERMS glossary.
+/// The six pillars of the WORKTERMS glossary.
 const List<GlossaryCategory> kCategories = <GlossaryCategory>[
   GlossaryCategory(
     id: 'contracts',
@@ -23,11 +23,20 @@ const List<GlossaryCategory> kCategories = <GlossaryCategory>[
     accent: Color(0xFFB8892B),
   ),
   GlossaryCategory(
+    id: 'leave',
+    name: 'Leave & Time Off',
+    shortName: 'Leave',
+    description:
+        'Earned, sick, maternity, casual and unpaid leave, holidays and encashment rules.',
+    icon: Icons.beach_access_rounded,
+    accent: Color(0xFF1B8A8F),
+  ),
+  GlossaryCategory(
     id: 'rights',
     name: 'Employee Rights',
     shortName: 'Rights',
     description:
-        'Wages, working hours, leave, safety, dignity and protections every employee should know.',
+        'Wages, working hours, safety, dignity and protections every employee should know.',
     icon: Icons.verified_user_rounded,
     accent: Color(0xFF1F8A70),
   ),
@@ -36,7 +45,7 @@ const List<GlossaryCategory> kCategories = <GlossaryCategory>[
     name: 'Workplace Policies',
     shortName: 'Policies',
     description:
-        'The everyday rules on conduct, attendance, privacy, travel, appraisals and grievances.',
+        'Everyday rules on conduct, attendance, privacy, travel, appraisals and discipline.',
     icon: Icons.policy_rounded,
     accent: Color(0xFF6A5AA8),
   ),

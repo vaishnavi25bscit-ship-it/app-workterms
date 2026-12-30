@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workterms/data/content/glossary_data.dart';
 import 'package:workterms/data/repositories/learning_repository.dart';
 import 'package:workterms/data/services/auth_service.dart';
 import 'package:workterms/data/services/storage_service.dart';
@@ -199,7 +200,10 @@ void main() {
       expect(reloaded.isGuideRead('right-wages'), isTrue);
       expect(reloaded.isClauseRead('clause-probation'), isTrue);
       expect(reloaded.isScenarioDone('scenario-offer-mismatch'), isTrue);
-      expect(reloaded.masteryProgress, closeTo(2 / 113, 0.0001));
+      expect(
+        reloaded.masteryProgress,
+        closeTo(2 / totalGlossaryCount, 0.0001),
+      );
 
       await reloaded.toggleMastered('ctc');
       expect(reloaded.isMastered('ctc'), isFalse);

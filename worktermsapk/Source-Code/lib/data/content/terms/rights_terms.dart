@@ -122,7 +122,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'earned-leave',
     term: 'Earned Leave (Annual Leave)',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'Paid leave you build up through the year for holidays or personal time.',
     definition:
         'Earned leave, also called annual leave or privilege leave, is paid time off that accrues based on days worked. The Factories Act provides for one day of leave with wages for every 20 days worked for adult workers, while Shops and Establishments laws and company policies set similar entitlements for other employees.',
@@ -141,7 +141,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'sick-leave',
     term: 'Sick Leave',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'Paid or unpaid time off when you are ill.',
     definition:
         'Sick leave allows an employee to remain absent from work because of illness or injury. Entitlement and pay depend on the contract, company policy and the applicable state Shops and Establishments law. Employers commonly require a medical certificate for absences beyond a specified number of days.',
@@ -160,7 +160,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'maternity-leave',
     term: 'Maternity Leave',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'Paid leave for a woman around the birth or adoption of a child.',
     definition:
         'Under the Maternity Benefit Act, 1961, as amended in 2017, a woman employee in a covered establishment is entitled to 26 weeks of paid maternity leave for the first two children and 12 weeks for subsequent children, among other benefits. There are separate provisions for adoption, commissioning mothers, miscarriage and medical termination of pregnancy, and establishments with 50 or more employees must provide a creche facility.',
@@ -180,7 +180,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'paternity-leave',
     term: 'Paternity Leave',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'Leave for a father around the birth or adoption of a child.',
     definition:
         'Paternity leave is time off for a male employee following the birth or adoption of a child. In India, there is no single central law that sets a uniform paternity leave entitlement for all private-sector employees; it depends on company policy, contract or specific rules. Government employees have separate entitlements under service rules.',
@@ -199,7 +199,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'public-holiday',
     term: 'Public Holiday (National & Festival Holiday)',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'A declared holiday on a national, religious or festival occasion.',
     definition:
         'A public holiday is a day declared as a holiday by the central or state government or notified by the employer under its holiday list. Employees covered by the Factories Act and state Shops and Establishments laws are generally entitled to a specified number of paid holidays and national holidays each year.',
@@ -391,7 +391,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'leave-encashment',
     term: 'Leave Encashment',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'Getting paid for unused earned leave instead of taking time off.',
     definition:
         'Leave encashment is the payment an employee receives for accumulated leave that is not taken, either during service under a company scheme or at exit. Whether unused leave is encashed, carried forward or lapsed depends on the employer policy and applicable law. Encashment on retirement is treated separately for tax purposes.',
@@ -410,7 +410,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'compensatory-off',
     term: 'Compensatory Off (Comp Off)',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'A paid day off you earn by working on a holiday or weekly off.',
     definition:
         'Compensatory off is leave granted in place of extra pay when an employee works on a declared holiday, weekly off or beyond normal hours, where the employer policy or applicable law provides for it. It usually has an expiry period and requires approval and proof of having worked on the holiday.',
@@ -467,7 +467,7 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
   GlossaryTerm(
     id: 'menstrual-leave',
     term: 'Menstrual Leave',
-    categoryId: 'rights',
+    categoryId: 'leave',
     simpleExplanation: 'Optional leave some employers give for menstrual discomfort, though not a universal statutory right.',
     definition:
         'Menstrual leave is a leave policy offered by some organisations allowing employees to take paid or unpaid time off for menstrual pain or related health needs. It may be part of the company leave policy or a separate entitlement. In India it is generally a company benefit rather than a uniform central statutory requirement.',

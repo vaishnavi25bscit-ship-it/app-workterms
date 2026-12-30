@@ -32,7 +32,7 @@ const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
     title: 'Work agreements,\nmade simple.',
     description:
         'Decode offer letters, salary structures and workplace policies in plain language — so you know exactly what you are signing.',
-    highlight: '120 plain-language terms',
+    highlight: '123 plain-language terms',
     points: <String>[
       'Decode offer letters, CTC and salary structures',
       'Understand probation, notice periods and clauses',

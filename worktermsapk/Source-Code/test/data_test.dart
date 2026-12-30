@@ -101,6 +101,34 @@ void main() {
       expect(first.featured, isTrue);
     });
 
+    test('includes organized salary, leave, termination and policy categories', () {
+      final Set<String> ids =
+          kCategories.map((GlossaryCategory c) => c.id).toSet();
+      for (final String required in <String>[
+        'salary',
+        'leave',
+        'termination',
+        'policies',
+      ]) {
+        expect(ids, contains(required));
+        expect(termsInCategory(required), isNotEmpty, reason: required);
+      }
+      for (final String leaveId in <String>[
+        'casual-leave',
+        'sick-leave',
+        'earned-leave',
+        'maternity-leave',
+        'leave-without-pay',
+      ]) {
+        expect(termById(leaveId)?.categoryId, 'leave', reason: leaveId);
+      }
+      expect(searchGlossary('casual leave').first.id, 'casual-leave');
+      expect(
+        searchGlossary('maternity', categoryId: 'leave'),
+        isNotEmpty,
+      );
+    });
+
     test('category helpers agree with the glossary', () {
       int total = 0;
       for (final GlossaryCategory category in kCategories) {
