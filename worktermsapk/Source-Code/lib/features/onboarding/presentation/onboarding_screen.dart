@@ -16,12 +16,14 @@ class _OnboardingPageData {
     required this.title,
     required this.description,
     required this.highlight,
+    required this.points,
   });
 
   final String eyebrow;
   final String title;
   final String description;
   final String highlight;
+  final List<String> points;
 }
 
 const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
@@ -31,6 +33,11 @@ const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
     description:
         'Decode offer letters, salary structures and workplace policies in plain language — so you know exactly what you are signing.',
     highlight: '113 plain-language terms',
+    points: <String>[
+      'Decode offer letters, CTC and salary structures',
+      'Understand probation, notice periods and clauses',
+      'Search any employment term in seconds',
+    ],
   ),
   _OnboardingPageData(
     eyebrow: 'EMPLOYEE RIGHTS',
@@ -38,6 +45,11 @@ const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
     description:
         'From fair wages and working hours to leave, safety and dignity at work, learn the protections that stand behind you in India.',
     highlight: 'Rights that protect you',
+    points: <String>[
+      'Fair wages, working hours and overtime',
+      'Leave, safety, dignity and equality at work',
+      'Know what to ask before you sign',
+    ],
   ),
   _OnboardingPageData(
     eyebrow: 'EMPLOYER RESPONSIBILITIES',
@@ -45,6 +57,11 @@ const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
     description:
         'Understand what every employer owes — timely salary, safe workplaces, statutory benefits and fair treatment for every team member.',
     highlight: 'Fair duties for every team',
+    points: <String>[
+      'Timely salary and statutory benefits',
+      'Safe, respectful and inclusive workplaces',
+      'Clear policies, feedback and fair exit',
+    ],
   ),
 ];
 
@@ -80,6 +97,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _goToPrevious() {
     if (_currentPage == 0) return;
     _pageController.previousPage(
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _goToPage(int index) {
+    if (index == _currentPage) return;
+    _pageController.animateToPage(
+      index,
       duration: const Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,
     );
@@ -142,6 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     isLast: isLast,
                     onNext: _goToNext,
                     onBack: _goToPrevious,
+                    onSelectPage: _goToPage,
                   ),
                 ],
               ),
@@ -359,6 +386,54 @@ class _PageCopy extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          ),
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < data.points.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      width: 18,
+                      height: 18,
+                      margin: const EdgeInsets.only(top: 1),
+                      decoration: BoxDecoration(
+                        color: AppColors.gold.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        size: 12,
+                        color: AppColors.goldBright,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        data.points[i],
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12.5,
+                          height: 1.45,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.86),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -370,12 +445,14 @@ class _BottomControls extends StatelessWidget {
     required this.isLast,
     required this.onNext,
     required this.onBack,
+    required this.onSelectPage,
   });
 
   final int currentPage;
   final bool isLast;
   final VoidCallback onNext;
   final VoidCallback onBack;
+  final ValueChanged<int> onSelectPage;
 
   @override
   Widget build(BuildContext context) {
@@ -390,23 +467,28 @@ class _BottomControls extends StatelessWidget {
                 child: Row(
                   children: List<Widget>.generate(_pages.length, (int index) {
                     final bool active = index == currentPage;
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        // Dots double as a subtle progress indicator.
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 320),
-                        curve: Curves.easeOutCubic,
-                        margin: const EdgeInsets.only(right: 8),
-                        width: active ? 32 : 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          gradient: active ? AppColors.goldGradient : null,
-                          color: active
-                              ? null
-                              : Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(99),
+                    return Semantics(
+                      button: true,
+                      label: 'Go to page ${index + 1}',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelectPage(index),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutCubic,
+                            margin: const EdgeInsets.only(right: 8),
+                            width: active ? 32 : 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              gradient: active ? AppColors.goldGradient : null,
+                              color: active
+                                  ? null
+                                  : Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
                         ),
                       ),
                     );

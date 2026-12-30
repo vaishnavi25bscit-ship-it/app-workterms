@@ -58,6 +58,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final Size screen = MediaQuery.sizeOf(context);
+    final bool compact = screen.height < 660 || screen.width < 360;
+    final double ringSize = compact ? 150 : 184;
     final Animation<double> logoScale = CurvedAnimation(
       parent: _entry,
       curve: const Interval(0.05, 0.62, curve: Curves.easeOutBack),
@@ -94,20 +97,20 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Opacity(
                         opacity: _entry.value.clamp(0.0, 1.0),
                         child: SizedBox(
-                          width: 184,
-                          height: 184,
+                          width: ringSize,
+                          height: ringSize,
                           child: Stack(
                             alignment: Alignment.center,
                             children: <Widget>[
                               CustomPaint(
-                                size: const Size.square(184),
+                                size: Size.square(ringSize),
                                 painter: _OrbitRingPainter(
                                   progress: _ambient.value,
                                 ),
                               ),
                               Container(
-                                width: 126,
-                                height: 126,
+                                width: ringSize * 0.68,
+                                height: ringSize * 0.68,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: Colors.white.withValues(alpha: 0.04),
@@ -116,8 +119,8 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                                 ),
                                 alignment: Alignment.center,
-                                child: const AppLogo(
-                                  size: 100,
+                                child: AppLogo(
+                                  size: ringSize * 0.54,
                                   glow: true,
                                 ),
                               ),
@@ -177,11 +180,39 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                 ),
+                if (!compact) ...[
+                  const SizedBox(height: 24),
+                  FadeTransition(
+                    opacity: tagline,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: const <Widget>[
+                          _SplashPillar(
+                            icon: Icons.description_outlined,
+                            label: 'Work Agreements',
+                          ),
+                          _SplashPillar(
+                            icon: Icons.balance_rounded,
+                            label: 'Employee Rights',
+                          ),
+                          _SplashPillar(
+                            icon: Icons.handshake_outlined,
+                            label: 'Employer Duties',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const Spacer(flex: 4),
                 FadeTransition(
                   opacity: footer,
                   child: Padding(
-                    padding: const EdgeInsets.only(bottom: 30),
+                    padding: EdgeInsets.only(bottom: compact ? 18 : 30),
                     child: Column(
                       children: <Widget>[
                         AnimatedBuilder(
@@ -190,7 +221,23 @@ class _SplashScreenState extends State<SplashScreen>
                             return _GoldDots(progress: _ambient.value);
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: 120,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: LinearProgressIndicator(
+                              value: _entry.value.clamp(0.0, 1.0),
+                              minHeight: 2.5,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.12),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppColors.gold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
                         Text(
                           'WORK AGREEMENTS  •  RIGHTS  •  RESPONSIBILITIES',
                           textAlign: TextAlign.center,
@@ -202,11 +249,57 @@ class _SplashScreenState extends State<SplashScreen>
                             color: Colors.white.withValues(alpha: 0.48),
                           ),
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Educational guide only — not legal advice',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white.withValues(alpha: 0.38),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SplashPillar extends StatelessWidget {
+  const _SplashPillar({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 13, color: AppColors.goldBright),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: 0.86),
             ),
           ),
         ],
