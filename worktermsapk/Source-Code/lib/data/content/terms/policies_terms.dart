@@ -421,4 +421,23 @@ const List<GlossaryTerm> kPolicyTerms = <GlossaryTerm>[
     relatedTerms: <String>['conflict-of-interest', 'code-of-conduct', 'intellectual-property-clause'],
     tags: <String>['moonlighting', 'dual employment', 'freelance'],
   ),
+  GlossaryTerm(
+    id: 'leave-without-pay',
+    term: 'Leave Without Pay (LWP)',
+    categoryId: 'policies',
+    simpleExplanation: 'Time off approved when you have no paid leave left; salary is deducted for those days.',
+    definition:
+        'Leave Without Pay is an approved absence from work for which the employee receives no salary. Employers usually grant it when paid leave balances are exhausted or for long personal reasons, subject to manager and HR approval. LWP days can reduce monthly salary proportionately and may affect continuous-service calculations.',
+    example:
+        'An employee has used all earned leave for a family trip and takes three additional days as LWP; the payslip deducts salary for those three days.',
+    importance:
+        'Check how LWP affects salary, benefits, PF contributions and attendance incentives before applying.',
+    keyPoints: <String>[
+      'LWP requires approval like other leave.',
+      'Salary is generally deducted for the leave days.',
+      'Long LWP may affect service continuity and benefits.',
+    ],
+    relatedTerms: <String>['leave-policy', 'earned-leave', 'salary-slip'],
+    tags: <String>['lwp', 'unpaid leave', 'leave policy'],
+  ),
 ];

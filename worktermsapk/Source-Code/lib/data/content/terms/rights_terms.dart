@@ -445,4 +445,42 @@ const List<GlossaryTerm> kRightsTerms = <GlossaryTerm>[
     relatedTerms: <String>['data-privacy-policy', 'it-acceptable-use-policy', 'posh'],
     tags: <String>['privacy', 'data', 'monitoring'],
   ),
+  GlossaryTerm(
+    id: 'creche-facility',
+    term: 'Creche Facility',
+    categoryId: 'rights',
+    simpleExplanation: 'A workplace childcare space required for eligible establishments so parents can work with peace of mind.',
+    definition:
+        'Creche facility means a safe on-site or near-site childcare centre that establishments with a minimum number of employees must provide under the Maternity Benefit Act and related rules. Employers may provide it directly or through a third party and should allow mothers reasonable breaks to visit the creche during the day.',
+    example:
+        'An IT company with more than 50 employees runs a creche in its campus and gives nursing mothers two short breaks to visit their child.',
+    importance:
+        'Working parents should ask HR about creche availability, timings, fees, age limits and visiting breaks before joining.',
+    keyPoints: <String>[
+      'Eligible establishments must provide a creche facility.',
+      'Mothers are entitled to visits to the creche during work hours.',
+      'Ask about capacity, charges and age eligibility.',
+    ],
+    relatedTerms: <String>['maternity-leave', 'safe-working-conditions', 'working-hours'],
+    tags: <String>['creche', 'childcare', 'maternity benefit'],
+  ),
+  GlossaryTerm(
+    id: 'menstrual-leave',
+    term: 'Menstrual Leave',
+    categoryId: 'rights',
+    simpleExplanation: 'Optional leave some employers give for menstrual discomfort, though not a universal statutory right.',
+    definition:
+        'Menstrual leave is a leave policy offered by some organisations allowing employees to take paid or unpaid time off for menstrual pain or related health needs. It may be part of the company leave policy or a separate entitlement. In India it is generally a company benefit rather than a uniform central statutory requirement.',
+    example:
+        'An employee at a company with a menstrual leave policy takes one paid day off each month using the separate leave category in the HR portal.',
+    importance:
+        'Read your company leave policy to know whether this leave exists, how many days are allowed and whether medical proof is needed.',
+    keyPoints: <String>[
+      'Policy varies widely by company.',
+      'It is separate from sick leave only where the employer provides it.',
+      'Check whether it is paid or unpaid and any documentation rules.',
+    ],
+    relatedTerms: <String>['sick-leave', 'earned-leave', 'leave-policy'],
+    tags: <String>['menstrual leave', 'leave', 'wellbeing'],
+  ),
 ];

@@ -442,4 +442,61 @@ const List<GlossaryTerm> kSalaryTerms = <GlossaryTerm>[
     relatedTerms: <String>['increment', 'salary-slip', 'tds'],
     tags: <String>['arrears', 'back pay', 'revision'],
   ),
+  GlossaryTerm(
+    id: 'salary-advance',
+    term: 'Salary Advance',
+    categoryId: 'salary',
+    simpleExplanation: 'Part of your future salary paid to you early, usually with conditions.',
+    definition:
+        'A salary advance is money paid by an employer before the normal payday and recovered from one or more future payslips. It is not a bonus or extra pay. Companies usually limit advances to a portion of earned or monthly salary, require a written request and may recover the amount in instalments.',
+    example:
+        'Rohan needs Rs 10,000 for a medical expense in the middle of the month. His employer approves an advance and recovers Rs 2,500 from each of his next four payslips.',
+    importance:
+        'Confirm the recovery schedule and whether any fee applies. An advance reduces your upcoming take-home pay, so plan your budget accordingly.',
+    keyPoints: <String>[
+      'It is an early payment of salary, not additional income.',
+      'Check how many instalments will be deducted.',
+      'Ask whether interest or a processing fee applies.',
+    ],
+    relatedTerms: <String>['net-salary', 'salary-slip', 'salary-structure'],
+    tags: <String>['advance', 'salary advance', 'loan', 'early pay'],
+  ),
+  GlossaryTerm(
+    id: 'statutory-bonus',
+    term: 'Statutory Bonus',
+    categoryId: 'salary',
+    simpleExplanation: 'A minimum bonus required by law for eligible employees, separate from performance bonus.',
+    definition:
+        'Statutory bonus is a payment required under the Payment of Bonus Act for eligible employees in covered establishments, based on salary limits and the allocable surplus of the employer. It is different from a discretionary performance or joining bonus and is usually paid annually within the time prescribed by law.',
+    example:
+        'A factory worker earning within the statutory wage ceiling receives an annual bonus calculated at the statutory rate, shown separately in the bonus letter.',
+    importance:
+        'Do not confuse statutory bonus with your performance bonus. Check your payslip and appointment terms to see which one applies to you.',
+    keyPoints: <String>[
+      'Eligibility depends on wage limits and the establishment.',
+      'It is governed by labour law, not only company policy.',
+      'It is different from a performance-linked bonus.',
+    ],
+    relatedTerms: <String>['performance-bonus', 'basic-salary', 'salary-slip'],
+    tags: <String>['statutory bonus', 'bonus', 'payment of bonus act'],
+  ),
+  GlossaryTerm(
+    id: 'vpf',
+    term: 'Voluntary Provident Fund (VPF)',
+    categoryId: 'salary',
+    simpleExplanation: 'An optional extra contribution you can make to your provident fund beyond the mandatory 12%.',
+    definition:
+        'Voluntary Provident Fund allows an employee to contribute more than the statutory 12% of basic salary to their EPF account. The employer is not required to match the extra contribution, and interest is credited at the rate declared for the provident fund. Some employers cap the maximum voluntary contribution.',
+    example:
+        'Divya chooses to contribute 20% of her basic salary to VPF instead of 12%, increasing her retirement savings through monthly payroll deductions.',
+    importance:
+        'VPF can build long-term savings, but it reduces monthly take-home pay. Understand withdrawal rules and tax treatment before opting in.',
+    keyPoints: <String>[
+      'Extra contribution is optional and comes from your salary.',
+      'The employer usually does not match the voluntary portion.',
+      'It lowers your monthly take-home pay.',
+    ],
+    relatedTerms: <String>['provident-fund', 'basic-salary', 'net-salary'],
+    tags: <String>['vpf', 'provident fund', 'retirement', 'savings'],
+  ),
 ];

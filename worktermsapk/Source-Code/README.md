@@ -7,7 +7,7 @@ and agreement clauses in plain language.
 ## Purpose
 
 The app helps job seekers and employees understand offer letters and work agreements
-before signing them. It combines a searchable 113-term glossary, guided learning on
+before signing them. It combines a searchable 120-term glossary, guided learning on
 employee rights and employer duties, plain-language agreement-clause lessons,
 interactive workplace scenarios, a 20-question quiz, bookmarks and a learning-progress
 dashboard with local account and profile settings.
@@ -16,7 +16,7 @@ dashboard with local account and profile settings.
 
 ## Implemented features (summary)
 
-- Searchable **113-term glossary** across five categories, ranked search, suggestions,
+- Searchable **120-term glossary** across five categories, ranked search, suggestions,
   local search history, category filters and detailed term pages (definition, simple
   explanation, example, importance, key points, related terms).
 - Learning modules: 5 employee-rights guides, 5 employer-responsibility guides,

@@ -443,4 +443,23 @@ const List<GlossaryTerm> kContractTerms = <GlossaryTerm>[
     relatedTerms: <String>['offer-letter', 'appointment-letter', 'experience-certificate'],
     tags: <String>['background check', 'verification', 'documents'],
   ),
+  GlossaryTerm(
+    id: 'offer-acceptance',
+    term: 'Offer Acceptance',
+    categoryId: 'contracts',
+    simpleExplanation: 'Your formal yes to a job offer on the terms the employer stated.',
+    definition:
+        'Offer acceptance is an employee’s clear agreement to the offer letter, usually in writing or through the company’s onboarding portal before the deadline. Once accepted, the stated terms such as role, joining date, salary, probation and notice period become the basis of the employment relationship, subject to any conditions like background verification.',
+    example:
+        'Nikhil signs the offer letter and uploads it to the hiring portal before the deadline, accepting a Rs 7,00,000 CTC with a three-month probation.',
+    importance:
+        'Accept only after reading every term and condition. Keep a copy of the accepted offer and note any conditions you must satisfy.',
+    keyPoints: <String>[
+      'Acceptance should be in writing before the deadline.',
+      'Check conditions such as background verification.',
+      'Keep a copy of the accepted offer.',
+    ],
+    relatedTerms: <String>['offer-letter', 'appointment-letter', 'employment-contract'],
+    tags: <String>['acceptance', 'offer', 'joining'],
+  ),
 ];
