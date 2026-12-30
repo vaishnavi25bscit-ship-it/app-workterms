@@ -57,6 +57,8 @@ web/                             Flutter web shell, manifest and downloads/ (sig
 tools/serve_web.js               Local static server for build/web + APK download
 ```
 
+> Architecture, dependency analysis and layer rules: see [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
+
 ## Technical flow
 
 Flutter 3.47.8 / Dart 3.13.7 app using Material 3, `provider` (`AuthController`,

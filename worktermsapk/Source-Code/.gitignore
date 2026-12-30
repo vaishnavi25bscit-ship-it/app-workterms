@@ -39,6 +39,16 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Local secrets and machine-specific Android configuration
+/android/key.properties
+/android/local.properties
+/android/**/*.jks
+/android/**/*.keystore
+
+# Flutter tooling metadata
+.flutter-plugins
+.packages
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile
