@@ -30,6 +30,64 @@ class AppRoutes {
 }
 
 /// Builds every route with a consistent, light-weight fade + slide transition.
+/// Type-safe navigation helpers so screens never hard-code route names.
+class AppNavigator {
+  AppNavigator._();
+
+  static void toOnboarding(BuildContext context) {
+    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+  }
+
+  static void toLogin(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.login);
+  }
+
+  static void toRegister(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.register);
+  }
+
+  static void toHome(BuildContext context) {
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.home,
+      (Route<dynamic> route) => false,
+    );
+  }
+
+  static void replaceWithHome(BuildContext context) {
+    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  }
+
+  static void toTerm(BuildContext context, String termId) {
+    Navigator.of(context).pushNamed(AppRoutes.term, arguments: termId);
+  }
+
+  static void toCategory(BuildContext context, String categoryId) {
+    Navigator.of(context).pushNamed(AppRoutes.category, arguments: categoryId);
+  }
+
+  static void toQuiz(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.quiz);
+  }
+
+  static void toGuide(BuildContext context, String guideId) {
+    Navigator.of(context).pushNamed(AppRoutes.guide, arguments: guideId);
+  }
+
+  static void toClause(BuildContext context, String clauseId) {
+    Navigator.of(context).pushNamed(AppRoutes.clause, arguments: clauseId);
+  }
+
+  static void toScenario(BuildContext context, String scenarioId) {
+    Navigator.of(context).pushNamed(AppRoutes.scenario, arguments: scenarioId);
+  }
+
+  static void back(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+}
+
 class AppRouter {
   AppRouter._();
 

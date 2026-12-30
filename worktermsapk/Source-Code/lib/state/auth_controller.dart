@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:workterms/data/models/user_account.dart';
-import 'package:workterms/data/services/auth_service.dart';
+import 'package:workterms/data/repositories/auth_repository.dart';
 
 /// Exposes authentication state to the widget tree.
 class AuthController extends ChangeNotifier {
-  AuthController(this._service) : _user = _service.currentUser();
+  AuthController(this._repository) : _user = _repository.currentUser();
 
-  final AuthService _service;
+  final AuthRepository _repository;
 
   UserAccount? _user;
   bool _busy = false;
@@ -21,7 +21,7 @@ class AuthController extends ChangeNotifier {
   Future<bool> login({required String email, required String password}) async {
     _setBusy(true);
     try {
-      _user = await _service.login(email: email, password: password);
+      _user = await _repository.login(email: email, password: password);
       _error = null;
       return true;
     } on AuthException catch (e) {
@@ -42,7 +42,7 @@ class AuthController extends ChangeNotifier {
   }) async {
     _setBusy(true);
     try {
-      _user = await _service.register(
+      _user = await _repository.register(
         name: name,
         email: email,
         password: password,
@@ -69,7 +69,7 @@ class AuthController extends ChangeNotifier {
     if (current == null) return false;
     _setBusy(true);
     try {
-      _user = await _service.updateProfile(
+      _user = await _repository.updateProfile(
         userId: current.id,
         name: name,
         email: email,
@@ -88,7 +88,7 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _service.logout();
+    await _repository.logout();
     _user = null;
     _error = null;
     notifyListeners();

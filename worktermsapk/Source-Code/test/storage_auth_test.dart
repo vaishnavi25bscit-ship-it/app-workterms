@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workterms/data/repositories/learning_repository.dart';
 import 'package:workterms/data/services/auth_service.dart';
 import 'package:workterms/data/services/storage_service.dart';
 import 'package:workterms/state/learning_controller.dart';
@@ -151,7 +152,7 @@ void main() {
     });
 
     test('bookmarks for terms, guides and clauses persist separately', () async {
-      final LearningController learning = LearningController(storage);
+      final LearningController learning = LearningController(LocalLearningRepository(storage));
       await learning.toggleBookmark('ctc');
       await learning.toggleBookmark('right-wages', kind: BookmarkKind.guide);
       await learning.toggleBookmark('clause-salary-benefits',
@@ -166,7 +167,7 @@ void main() {
       expect(learning.bookmarkCount, 3);
 
       // A fresh controller reads the same persisted store.
-      final LearningController reloaded = LearningController(storage);
+      final LearningController reloaded = LearningController(LocalLearningRepository(storage));
       expect(reloaded.isBookmarked('ctc'), isTrue);
       expect(reloaded.isBookmarked('right-wages', kind: BookmarkKind.guide),
           isTrue);
@@ -184,14 +185,14 @@ void main() {
     });
 
     test('mastery, guide/clause reading and scenarios persist', () async {
-      final LearningController learning = LearningController(storage);
+      final LearningController learning = LearningController(LocalLearningRepository(storage));
       await learning.toggleMastered('ctc');
       await learning.toggleMastered('gratuity');
       await learning.markGuideRead('right-wages');
       await learning.markClauseRead('clause-probation');
       await learning.markScenarioDone('scenario-offer-mismatch');
 
-      final LearningController reloaded = LearningController(storage);
+      final LearningController reloaded = LearningController(LocalLearningRepository(storage));
       expect(reloaded.isMastered('ctc'), isTrue);
       expect(reloaded.isMastered('gratuity'), isTrue);
       expect(reloaded.masteredCount, 2);
@@ -205,7 +206,7 @@ void main() {
     });
 
     test('recently viewed stays unique, ordered and capped at 12', () async {
-      final LearningController learning = LearningController(storage);
+      final LearningController learning = LearningController(LocalLearningRepository(storage));
       await learning.markViewed('ctc');
       await learning.markViewed('gratuity');
       await learning.markViewed('ctc');
@@ -218,7 +219,7 @@ void main() {
       }
       expect(learning.recentlyViewed.length, 12);
 
-      final LearningController reloaded = LearningController(storage);
+      final LearningController reloaded = LearningController(LocalLearningRepository(storage));
       expect(reloaded.recentlyViewed.length, 12);
 
       await reloaded.clearRecentlyViewed();
@@ -226,7 +227,7 @@ void main() {
     });
 
     test('search history trims, deduplicates and can be cleared', () async {
-      final LearningController learning = LearningController(storage);
+      final LearningController learning = LearningController(LocalLearningRepository(storage));
       await learning.addSearch('  notice   period ');
       expect(learning.searchHistory, <String>['notice period']);
 
@@ -242,7 +243,7 @@ void main() {
       expect(learning.searchHistory.length, 8);
       expect(learning.searchHistory.first, 'query 11');
 
-      final LearningController reloaded = LearningController(storage);
+      final LearningController reloaded = LearningController(LocalLearningRepository(storage));
       expect(reloaded.searchHistory.length, 8);
 
       await reloaded.removeSearch('query 11');
@@ -250,11 +251,11 @@ void main() {
 
       await reloaded.clearSearchHistory();
       expect(reloaded.searchHistory, isEmpty);
-      expect(LearningController(storage).searchHistory, isEmpty);
+      expect(LearningController(LocalLearningRepository(storage)).searchHistory, isEmpty);
     });
 
     test('theme, notification preferences and quiz scores persist', () async {
-      final LearningController learning = LearningController(storage);
+      final LearningController learning = LearningController(LocalLearningRepository(storage));
       expect(learning.themeMode, ThemeMode.system);
       expect(learning.dailyReminder, isTrue);
       expect(learning.practiceReminder, isTrue);
@@ -277,7 +278,7 @@ void main() {
       expect(learning.quizLast, 50);
       expect(learning.quizAttempts, 2);
 
-      final LearningController reloaded = LearningController(storage);
+      final LearningController reloaded = LearningController(LocalLearningRepository(storage));
       expect(reloaded.themeMode, ThemeMode.dark);
       expect(reloaded.dailyReminder, isFalse);
       expect(reloaded.practiceReminder, isFalse);
@@ -287,7 +288,7 @@ void main() {
       expect(reloaded.quizAttempts, 2);
 
       await reloaded.setThemeMode(ThemeMode.light);
-      expect(LearningController(storage).themeMode, ThemeMode.light);
+      expect(LearningController(LocalLearningRepository(storage)).themeMode, ThemeMode.light);
     });
   });
 }

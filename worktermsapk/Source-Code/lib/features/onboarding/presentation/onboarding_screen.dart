@@ -87,9 +87,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _finishOnboarding() {
     final bool signedIn = context.read<AuthController>().isAuthenticated;
-    Navigator.of(context).pushReplacementNamed(
-      signedIn ? AppRoutes.home : AppRoutes.login,
-    );
+    if (signedIn) {
+      AppNavigator.replaceWithHome(context);
+    } else {
+      AppNavigator.toLogin(context);
+    }
   }
 
   @override

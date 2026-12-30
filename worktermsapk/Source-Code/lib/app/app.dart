@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'package:workterms/app/routing/app_routes.dart';
 import 'package:workterms/core/theme/app_theme.dart';
+import 'package:workterms/data/repositories/auth_repository.dart';
+import 'package:workterms/data/repositories/learning_repository.dart';
 import 'package:workterms/data/services/auth_service.dart';
 import 'package:workterms/data/services/storage_service.dart';
 import 'package:workterms/state/auth_controller.dart';
@@ -30,8 +32,12 @@ class _WorkTermsAppState extends State<WorkTermsApp> {
   @override
   void initState() {
     super.initState();
-    _authController = AuthController(widget.authService);
-    _learningController = LearningController(widget.storage);
+    _authController = AuthController(
+      LocalAuthRepository(widget.authService),
+    );
+    _learningController = LearningController(
+      LocalLearningRepository(widget.storage),
+    );
   }
 
   @override

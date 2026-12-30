@@ -43,17 +43,14 @@ class _LoginScreenState extends State<LoginScreen> {
       password: _passwordController.text,
     );
     if (!mounted || !success) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.home,
-      (Route<dynamic> route) => false,
-    );
+    AppNavigator.toHome(context);
   }
 
   void _goBack() {
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     } else {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+      AppNavigator.toOnboarding(context);
     }
   }
 

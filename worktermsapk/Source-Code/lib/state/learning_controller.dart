@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:workterms/data/content/glossary_data.dart';
-import 'package:workterms/data/services/storage_service.dart';
+import 'package:workterms/data/repositories/learning_repository.dart';
 
 /// What kind of learning item is being bookmarked.
 enum BookmarkKind { term, guide, clause }
 
 /// Local, offline learning state: bookmarks, mastery, recents and theme.
 class LearningController extends ChangeNotifier {
-  LearningController(this._storage) {
+  LearningController(this._repository) {
     _load();
   }
 
-  final StorageService _storage;
+  final LearningRepository _repository;
 
   ThemeMode _themeMode = ThemeMode.system;
   final Set<String> _bookmarks = <String>{};
@@ -56,44 +56,44 @@ class LearningController extends ChangeNotifier {
   }
 
   void _load() {
-    final String theme = _storage.prefs.getString(StorageService.themeModeKey) ?? 'system';
+    final String theme = _repository.readString(LearningKeys.themeMode) ?? 'system';
     _themeMode = switch (theme) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
-    _bookmarks.addAll(_storage.readList(StorageService.bookmarksKey));
-    _mastered.addAll(_storage.readList(StorageService.masteredKey));
-    _readGuides.addAll(_storage.readList(StorageService.guideReadKey));
-    _readClauses.addAll(_storage.readList(StorageService.clauseReadKey));
-    _completedScenarios.addAll(_storage.readList(StorageService.scenariosDoneKey));
-    _recentlyViewed.addAll(_storage.readList(StorageService.recentlyViewedKey));
-    _searchHistory.addAll(_storage.readList(StorageService.searchHistoryKey));
-    _dailyReminder = _storage.prefs.getBool(StorageService.dailyReminderKey) ?? true;
+    _bookmarks.addAll(_repository.readList(LearningKeys.bookmarks));
+    _mastered.addAll(_repository.readList(LearningKeys.mastered));
+    _readGuides.addAll(_repository.readList(LearningKeys.guideRead));
+    _readClauses.addAll(_repository.readList(LearningKeys.clauseRead));
+    _completedScenarios.addAll(_repository.readList(LearningKeys.scenariosDone));
+    _recentlyViewed.addAll(_repository.readList(LearningKeys.recentlyViewed));
+    _searchHistory.addAll(_repository.readList(LearningKeys.searchHistory));
+    _dailyReminder = _repository.readBool(LearningKeys.dailyReminder) ?? true;
     _practiceReminder =
-        _storage.prefs.getBool(StorageService.practiceReminderKey) ?? true;
+        _repository.readBool(LearningKeys.practiceReminder) ?? true;
     _progressSummary =
-        _storage.prefs.getBool(StorageService.progressSummaryKey) ?? false;
-    _quizBest = _storage.prefs.getInt(StorageService.quizBestKey) ?? 0;
-    _quizAttempts = _storage.prefs.getInt(StorageService.quizAttemptsKey) ?? 0;
-    _quizLast = _storage.prefs.getInt(StorageService.quizLastKey) ?? 0;
+        _repository.readBool(LearningKeys.progressSummary) ?? false;
+    _quizBest = _repository.readInt(LearningKeys.quizBest) ?? 0;
+    _quizAttempts = _repository.readInt(LearningKeys.quizAttempts) ?? 0;
+    _quizLast = _repository.readInt(LearningKeys.quizLast) ?? 0;
   }
 
   Future<void> setDailyReminder(bool value) async {
     _dailyReminder = value;
-    await _storage.prefs.setBool(StorageService.dailyReminderKey, value);
+    await _repository.writeBool(LearningKeys.dailyReminder, value);
     notifyListeners();
   }
 
   Future<void> setPracticeReminder(bool value) async {
     _practiceReminder = value;
-    await _storage.prefs.setBool(StorageService.practiceReminderKey, value);
+    await _repository.writeBool(LearningKeys.practiceReminder, value);
     notifyListeners();
   }
 
   Future<void> setProgressSummary(bool value) async {
     _progressSummary = value;
-    await _storage.prefs.setBool(StorageService.progressSummaryKey, value);
+    await _repository.writeBool(LearningKeys.progressSummary, value);
     notifyListeners();
   }
 
@@ -104,9 +104,9 @@ class LearningController extends ChangeNotifier {
     if (newBest) _quizBest = percent;
     _quizLast = percent;
     _quizAttempts++;
-    await _storage.prefs.setInt(StorageService.quizBestKey, _quizBest);
-    await _storage.prefs.setInt(StorageService.quizLastKey, _quizLast);
-    await _storage.prefs.setInt(StorageService.quizAttemptsKey, _quizAttempts);
+    await _repository.writeInt(LearningKeys.quizBest, _quizBest);
+    await _repository.writeInt(LearningKeys.quizLast, _quizLast);
+    await _repository.writeInt(LearningKeys.quizAttempts, _quizAttempts);
     notifyListeners();
     return newBest;
   }
@@ -114,8 +114,8 @@ class LearningController extends ChangeNotifier {
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
     _themeMode = mode;
-    await _storage.prefs.setString(
-      StorageService.themeModeKey,
+    await _repository.writeString(
+      LearningKeys.themeMode,
       switch (mode) {
         ThemeMode.light => 'light',
         ThemeMode.dark => 'dark',
@@ -173,7 +173,7 @@ class LearningController extends ChangeNotifier {
     } else {
       _bookmarks.add(key);
     }
-    await _storage.writeList(StorageService.bookmarksKey, _bookmarks);
+    await _repository.writeList(LearningKeys.bookmarks, _bookmarks);
     notifyListeners();
   }
 
@@ -183,25 +183,25 @@ class LearningController extends ChangeNotifier {
     } else {
       _mastered.add(id);
     }
-    await _storage.writeList(StorageService.masteredKey, _mastered);
+    await _repository.writeList(LearningKeys.mastered, _mastered);
     notifyListeners();
   }
 
   Future<void> markGuideRead(String id) async {
     if (!_readGuides.add(id)) return;
-    await _storage.writeList(StorageService.guideReadKey, _readGuides);
+    await _repository.writeList(LearningKeys.guideRead, _readGuides);
     notifyListeners();
   }
 
   Future<void> markClauseRead(String id) async {
     if (!_readClauses.add(id)) return;
-    await _storage.writeList(StorageService.clauseReadKey, _readClauses);
+    await _repository.writeList(LearningKeys.clauseRead, _readClauses);
     notifyListeners();
   }
 
   Future<void> markScenarioDone(String id) async {
     if (!_completedScenarios.add(id)) return;
-    await _storage.writeList(StorageService.scenariosDoneKey, _completedScenarios);
+    await _repository.writeList(LearningKeys.scenariosDone, _completedScenarios);
     notifyListeners();
   }
 
@@ -212,13 +212,13 @@ class LearningController extends ChangeNotifier {
     if (_recentlyViewed.length > 12) {
       _recentlyViewed.removeRange(12, _recentlyViewed.length);
     }
-    await _storage.writeList(StorageService.recentlyViewedKey, _recentlyViewed);
+    await _repository.writeList(LearningKeys.recentlyViewed, _recentlyViewed);
     notifyListeners();
   }
 
   Future<void> clearRecentlyViewed() async {
     _recentlyViewed.clear();
-    await _storage.writeList(StorageService.recentlyViewedKey, _recentlyViewed);
+    await _repository.writeList(LearningKeys.recentlyViewed, _recentlyViewed);
     notifyListeners();
   }
 
@@ -233,19 +233,19 @@ class LearningController extends ChangeNotifier {
     if (_searchHistory.length > 8) {
       _searchHistory.removeRange(8, _searchHistory.length);
     }
-    await _storage.writeList(StorageService.searchHistoryKey, _searchHistory);
+    await _repository.writeList(LearningKeys.searchHistory, _searchHistory);
     notifyListeners();
   }
 
   Future<void> removeSearch(String query) async {
     _searchHistory.remove(query);
-    await _storage.writeList(StorageService.searchHistoryKey, _searchHistory);
+    await _repository.writeList(LearningKeys.searchHistory, _searchHistory);
     notifyListeners();
   }
 
   Future<void> clearSearchHistory() async {
     _searchHistory.clear();
-    await _storage.writeList(StorageService.searchHistoryKey, _searchHistory);
+    await _repository.writeList(LearningKeys.searchHistory, _searchHistory);
     notifyListeners();
   }
 }

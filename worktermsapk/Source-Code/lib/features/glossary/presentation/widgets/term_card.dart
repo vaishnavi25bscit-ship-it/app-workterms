@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:workterms/app/routing/app_routes.dart';
 import 'package:workterms/core/theme/app_colors.dart';
 import 'package:workterms/core/widgets/bookmark_button.dart';
 import 'package:workterms/data/content/glossary_data.dart';
@@ -49,7 +50,7 @@ class GlossaryTermCard extends StatelessWidget {
         child: InkWell(
           onTap: () {
             onOpen?.call();
-            Navigator.of(context).pushNamed('/term', arguments: term.id);
+            AppNavigator.toTerm(context, term.id);
           },
           child: Padding(
             padding: const EdgeInsets.all(16),

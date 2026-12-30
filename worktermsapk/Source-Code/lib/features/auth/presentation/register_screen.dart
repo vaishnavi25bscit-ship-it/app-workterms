@@ -56,10 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passwordController.text,
     );
     if (!mounted || !success) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.home,
-      (Route<dynamic> route) => false,
-    );
+    AppNavigator.toHome(context);
   }
 
   void _goBack() {
