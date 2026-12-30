@@ -23,6 +23,43 @@ class GlossaryTermCard extends StatelessWidget {
   final bool showCategory;
   final VoidCallback? onOpen;
 
+  TextSpan _highlighted(
+    String text,
+    TextStyle? style,
+    Color accent,
+  ) {
+    final String needle = highlight?.trim() ?? '';
+    if (needle.isEmpty) return TextSpan(text: text, style: style);
+    final String lower = text.toLowerCase();
+    final String lowerNeedle = needle.toLowerCase();
+    final List<InlineSpan> spans = <InlineSpan>[];
+    int start = 0;
+    while (start < text.length) {
+      final int index = lower.indexOf(lowerNeedle, start);
+      if (index < 0) {
+        spans.add(TextSpan(text: text.substring(start), style: style));
+        break;
+      }
+      if (index > start) {
+        spans.add(
+          TextSpan(text: text.substring(start, index), style: style),
+        );
+      }
+      spans.add(
+        TextSpan(
+          text: text.substring(index, index + needle.length),
+          style: style?.copyWith(
+            color: accent,
+            fontWeight: FontWeight.w800,
+            backgroundColor: accent.withValues(alpha: 0.12),
+          ),
+        ),
+      );
+      start = index + needle.length;
+    }
+    return TextSpan(children: spans);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -74,11 +111,16 @@ class GlossaryTermCard extends StatelessWidget {
                       Row(
                         children: <Widget>[
                           Expanded(
-                            child: Text(
-                              term.term,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                            child: Text.rich(
+                              _highlighted(
+                                term.term,
+                                Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                p.gold,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (mastered)
@@ -109,12 +151,27 @@ class GlossaryTermCard extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 6),
+                      Text.rich(
+                        _highlighted(
+                          term.simpleExplanation,
+                          Theme.of(context).textTheme.bodySmall?.copyWith(
+                                height: 1.55,
+                                color: p.textSecondary,
+                              ),
+                          p.gold,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
                       Text(
-                        term.simpleExplanation,
+                        term.definition,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              height: 1.55,
+                              fontSize: 11,
+                              height: 1.45,
+                              color: p.textMuted,
                             ),
                       ),
                     ],

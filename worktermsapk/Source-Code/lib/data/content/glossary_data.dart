@@ -63,15 +63,98 @@ GlossaryTerm termOfTheDay([DateTime? date]) {
 String _normalize(String input) =>
     input.toLowerCase().replaceAll(RegExp(r'[^a-z0-9\s]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 
+/// Everyday phrases mapped to related legal/HR vocabulary for search.
+const Map<String, String> _searchSynonyms = <String, String>{
+  'take home': 'net salary take-home pay in hand',
+  'in hand': 'net salary take-home pay',
+  'ctc': 'cost to company gross salary package',
+  'pay slip': 'salary slip payslip',
+  'payslip': 'salary slip pay slip',
+  'pf': 'provident fund epf retirement',
+  'esi': 'employee state insurance medical',
+  'notice': 'notice period resignation',
+  'probation': 'probation period trial confirmation',
+  'leave': 'holiday vacation time off',
+  'harassment': 'posh sexual harassment dignity',
+  'fired': 'dismissal termination discharge',
+  'quit': 'resignation notice period',
+  'bonus': 'performance bonus joining bonus statutory bonus',
+  'gratuity': 'gratuity retirement benefit',
+  'salary': 'pay wages remuneration ctc basic gross net',
+  'working hours': 'working hours overtime shift rest break',
+  'wfh': 'work from home policy hybrid',
+  'moonlighting': 'dual employment outside work',
+};
+
+String _expandQuery(String query) {
+  final StringBuffer buffer = StringBuffer(query);
+  for (final MapEntry<String, String> entry in _searchSynonyms.entries) {
+    if (query.contains(entry.key)) buffer.write(' ${entry.value}');
+  }
+  return buffer.toString();
+}
+
+int _editDistance(String a, String b) {
+  if (a == b) return 0;
+  if (a.isEmpty) return b.length;
+  if (b.isEmpty) return a.length;
+  List<int> previous = List<int>.generate(b.length + 1, (int i) => i);
+  for (int i = 1; i <= a.length; i++) {
+    final List<int> current = List<int>.filled(b.length + 1, 0);
+    current[0] = i;
+    for (int j = 1; j <= b.length; j++) {
+      final int cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+      final int deletion = previous[j] + 1;
+      final int insertion = current[j - 1] + 1;
+      final int substitution = previous[j - 1] + cost;
+      int best = deletion < insertion ? deletion : insertion;
+      if (substitution < best) best = substitution;
+      current[j] = best;
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+/// Typo-friendly title suggestions for an empty result search.
+List<String> didYouMeanTitles(String rawQuery, {int limit = 3}) {
+  final String query = _normalize(rawQuery);
+  if (query.length < 3) return const <String>[];
+  final List<MapEntry<String, int>> ranked = <MapEntry<String, int>>[];
+  for (final GlossaryTerm term in kGlossaryTerms) {
+    final String title = _normalize(term.term);
+    int best = _editDistance(query, title);
+    for (final String word in title.split(' ')) {
+      final int d = _editDistance(query, word);
+      if (d < best) best = d;
+    }
+    final int threshold = query.length <= 5 ? 2 : 3;
+    if (best <= threshold) ranked.add(MapEntry<String, int>(term.term, best));
+  }
+  ranked.sort((MapEntry<String, int> a, MapEntry<String, int> b) {
+    final int byDistance = a.value.compareTo(b.value);
+    return byDistance != 0 ? byDistance : a.key.compareTo(b.key);
+  });
+  return ranked.take(limit).map((MapEntry<String, int> e) => e.key).toList();
+}
+
 /// Ranks glossary matches by relevance: exact title, prefix, title keyword,
 /// tags, simple explanation, then full definition.
-List<GlossaryTerm> searchGlossary(String rawQuery, {int? limit}) {
+List<GlossaryTerm> searchGlossary(
+  String rawQuery, {
+  int? limit,
+  String? categoryId,
+}) {
   final String query = _normalize(rawQuery);
   if (query.isEmpty) return const <GlossaryTerm>[];
+  final String expanded = _expandQuery(query);
   final List<String> tokens = query.split(' ').where((String t) => t.isNotEmpty).toList();
+  final List<String> expandedTokens =
+      expanded.split(' ').where((String t) => t.isNotEmpty).toSet().toList();
 
   final List<MapEntry<GlossaryTerm, int>> scored = <MapEntry<GlossaryTerm, int>>[];
   for (final GlossaryTerm term in kGlossaryTerms) {
+    if (categoryId != null && term.categoryId != categoryId) continue;
     final String title = _normalize(term.term);
     final String tagText = _normalize(term.tags.join(' '));
     final String simple = _normalize(term.simpleExplanation);
@@ -79,11 +162,21 @@ List<GlossaryTerm> searchGlossary(String rawQuery, {int? limit}) {
     final String haystack = '$title $tagText $simple $body';
 
     bool allTokensMatch = true;
+    bool matchedOnlyThroughSynonym = false;
     int score = 0;
     for (final String token in tokens) {
       if (!haystack.contains(token)) {
-        allTokensMatch = false;
-        break;
+        // Allow a synonym-expanded token to match when the literal word does not.
+        final bool synonymHit = expandedTokens.any(
+          (String extra) => extra != token && haystack.contains(extra),
+        );
+        if (!synonymHit) {
+          allTokensMatch = false;
+          break;
+        }
+        matchedOnlyThroughSynonym = true;
+        score += 6;
+        continue;
       }
       if (title == token) {
         score += 70;
@@ -102,6 +195,7 @@ List<GlossaryTerm> searchGlossary(String rawQuery, {int? limit}) {
       }
     }
     if (!allTokensMatch) continue;
+    if (matchedOnlyThroughSynonym) score = score < 8 ? 8 : score;
 
     if (title == query) {
       score += 100;

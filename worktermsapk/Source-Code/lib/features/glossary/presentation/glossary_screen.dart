@@ -143,6 +143,15 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                           onSelected: _applySearch,
                         ),
                       ],
+                      if (!hasQuery) ...<Widget>[
+                        const SizedBox(height: 12),
+                        _QuickSearchChips(
+                          onSelected: _applySearch,
+                          onCategorySelected: (String id) {
+                            setState(() => _selectedCategory = id);
+                          },
+                        ),
+                      ],
                       if (!hasQuery &&
                           learning.searchHistory.isNotEmpty &&
                           (_searchFocused || _selectedCategory == null)) ...<Widget>[
@@ -203,6 +212,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: _NoResults(
                       query: _query,
+                      suggestions: didYouMeanTitles(_query),
                       onClear: _resetFilters,
                       onSuggestion: _applySearch,
                     ),
@@ -223,6 +233,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                           return _TwoColumnResults(
                             results: results,
                             query: hasQuery ? _query : null,
+                            highlight: hasQuery ? _query.trim() : null,
                             onOpen: _recordSearchOnOpen,
                           );
                         }
@@ -231,6 +242,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                             for (int i = 0; i < results.length; i++) ...<Widget>[
                               GlossaryTermCard(
                                 term: results[i],
+                                highlight: hasQuery ? _query.trim() : null,
                                 onOpen: _recordSearchOnOpen,
                               ),
                               if (i != results.length - 1) const SizedBox(height: 12),
@@ -731,15 +743,102 @@ class _FilterCard extends StatelessWidget {
   }
 }
 
+class _QuickSearchChips extends StatelessWidget {
+  const _QuickSearchChips({
+    required this.onSelected,
+    required this.onCategorySelected,
+  });
+
+  final ValueChanged<String> onSelected;
+  final ValueChanged<String> onCategorySelected;
+
+  static const List<String> _quickTerms = <String>[
+    'Salary',
+    'Probation',
+    'Notice Period',
+    'PF',
+    'Leave',
+    'POSH',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'Try a keyword or phrase',
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                letterSpacing: 0.6,
+                color: p.textMuted,
+              ),
+        ),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            children: <Widget>[
+              for (final String term in _quickTerms) ...<Widget>[
+                InkWell(
+                  borderRadius: BorderRadius.circular(100),
+                  onTap: () => onSelected(term),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(color: p.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(Icons.search_rounded, size: 13, color: p.gold),
+                        const SizedBox(width: 5),
+                        Text(
+                          term,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: p.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              TextButton(
+                onPressed: () => onCategorySelected('salary'),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(0, 32),
+                ),
+                child: const Text('Salary category'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _TwoColumnResults extends StatelessWidget {
   const _TwoColumnResults({
     required this.results,
     required this.query,
+    required this.highlight,
     required this.onOpen,
   });
 
   final List<GlossaryTerm> results;
   final String? query;
+  final String? highlight;
   final VoidCallback onOpen;
 
   @override
@@ -754,7 +853,11 @@ class _TwoColumnResults extends StatelessWidget {
           child: Column(
             children: <Widget>[
               for (int i = 0; i < left.length; i++) ...<Widget>[
-                GlossaryTermCard(term: left[i], onOpen: onOpen),
+                GlossaryTermCard(
+                  term: left[i],
+                  highlight: highlight,
+                  onOpen: onOpen,
+                ),
                 if (i != left.length - 1) const SizedBox(height: 12),
               ],
             ],
@@ -765,7 +868,11 @@ class _TwoColumnResults extends StatelessWidget {
           child: Column(
             children: <Widget>[
               for (int i = 0; i < right.length; i++) ...<Widget>[
-                GlossaryTermCard(term: right[i], onOpen: onOpen),
+                GlossaryTermCard(
+                  term: right[i],
+                  highlight: highlight,
+                  onOpen: onOpen,
+                ),
                 if (i != right.length - 1) const SizedBox(height: 12),
               ],
             ],
@@ -779,11 +886,13 @@ class _TwoColumnResults extends StatelessWidget {
 class _NoResults extends StatelessWidget {
   const _NoResults({
     required this.query,
+    required this.suggestions,
     required this.onClear,
     required this.onSuggestion,
   });
 
   final String query;
+  final List<String> suggestions;
   final VoidCallback onClear;
   final ValueChanged<String> onSuggestion;
 
@@ -827,6 +936,35 @@ class _NoResults extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
+          if (suggestions.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 14),
+            Text(
+              'Did you mean?',
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: p.gold,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: suggestions
+                  .map(
+                    (String title) => ActionChip(
+                      label: Text(title),
+                      avatar: const Icon(
+                        Icons.auto_fix_high_rounded,
+                        size: 14,
+                        color: AppColors.gold,
+                      ),
+                      onPressed: () => onSuggestion(title),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
           const SizedBox(height: 18),
           Wrap(
             spacing: 8,
