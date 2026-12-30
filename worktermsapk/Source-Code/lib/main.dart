@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'app.dart';
-import 'services/auth_service.dart';
-import 'services/storage_service.dart';
+import 'package:workterms/app/app.dart';
+import 'package:workterms/data/services/auth_service.dart';
+import 'package:workterms/data/services/storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

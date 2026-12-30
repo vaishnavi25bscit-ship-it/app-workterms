@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../state/learning_controller.dart';
-import '../theme/app_colors.dart';
+import 'package:workterms/state/learning_controller.dart';
+import 'package:workterms/core/theme/app_colors.dart';
 
 /// Bookmark toggle used on term cards and detail pages.
 class BookmarkButton extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'app_colors.dart';
+import 'package:workterms/core/theme/app_colors.dart';
 
 /// Material 3 theme for the premium navy, white and gold WORKTERMS identity.
 class AppTheme {

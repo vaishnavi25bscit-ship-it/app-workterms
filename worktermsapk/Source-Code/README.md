@@ -46,12 +46,29 @@ dashboard with local account and profile settings.
 
 ```text
 lib/
-├── app.dart, main.dart          App shell, providers, routing and entry point
-├── core/                        Theme, routes, validators and shared widgets
-├── data/                        Models, glossary terms, guides, clauses, scenarios, quiz
-├── screens/                     Splash, onboarding, auth, home, glossary, learn, quiz, saved, progress
-├── services/                    Local AuthService and StorageService (shared_preferences)
-└── state/                       AuthController and LearningController
+├── main.dart                    Entry point (bindings, SharedPreferences, app bootstrap)
+├── app/
+│   ├── app.dart                 Composition root: providers, theme, MaterialApp
+│   └── routing/app_routes.dart  Named routes and route transitions
+├── core/                        Shared, feature-agnostic code
+│   ├── theme/                   AppColors and AppTheme (light/dark)
+│   ├── utils/                   Validators, APK metadata and conditional download helper
+│   └── widgets/                 Reusable widgets (buttons, logo, headers, bookmark, ...)
+├── data/
+│   ├── models/                  Immutable data models
+│   ├── content/                 Offline glossary, guides, clauses, scenarios, quiz, categories
+│   └── services/                AuthService and StorageService (shared_preferences)
+├── state/                       AuthController and LearningController (provider)
+└── features/                    Feature-first presentation screens
+    ├── splash/presentation/
+    ├── onboarding/presentation/
+    ├── auth/presentation/
+    ├── home/presentation/
+    ├── glossary/presentation/
+    ├── learn/presentation/
+    ├── quiz/presentation/
+    ├── saved/presentation/
+    └── progress/presentation/
 test/                            Data, storage/auth and widget tests
 web/                             Flutter web shell, manifest and downloads/ (signed APK)
 tools/serve_web.js               Local static server for build/web + APK download

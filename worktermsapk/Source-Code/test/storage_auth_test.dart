@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:workterms/services/auth_service.dart';
-import 'package:workterms/services/storage_service.dart';
+import 'package:workterms/data/services/auth_service.dart';
+import 'package:workterms/data/services/storage_service.dart';
 import 'package:workterms/state/learning_controller.dart';
 
 void main() {

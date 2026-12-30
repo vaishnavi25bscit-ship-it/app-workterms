@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:workterms/app.dart';
-import 'package:workterms/services/auth_service.dart';
-import 'package:workterms/services/storage_service.dart';
+import 'package:workterms/app/app.dart';
+import 'package:workterms/data/services/auth_service.dart';
+import 'package:workterms/data/services/storage_service.dart';
 
 Future<WorkTermsApp> _buildApp() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/models/user_account.dart';
-import '../services/auth_service.dart';
+import 'package:workterms/data/models/user_account.dart';
+import 'package:workterms/data/services/auth_service.dart';
 
 /// Exposes authentication state to the widget tree.
 class AuthController extends ChangeNotifier {

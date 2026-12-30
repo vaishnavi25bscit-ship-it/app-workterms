@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/glossary_data.dart';
-import '../services/storage_service.dart';
+import 'package:workterms/data/content/glossary_data.dart';
+import 'package:workterms/data/services/storage_service.dart';
 
 /// What kind of learning item is being bookmarked.
 enum BookmarkKind { term, guide, clause }

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:workterms/data/category_data.dart';
-import 'package:workterms/data/clause_data.dart';
-import 'package:workterms/data/glossary_data.dart';
-import 'package:workterms/data/guide_data.dart';
+import 'package:workterms/data/content/category_data.dart';
+import 'package:workterms/data/content/clause_data.dart';
+import 'package:workterms/data/content/glossary_data.dart';
+import 'package:workterms/data/content/guide_data.dart';
 import 'package:workterms/data/models/glossary_term.dart';
 import 'package:workterms/data/models/work_scenario.dart';
-import 'package:workterms/data/quiz_data.dart';
-import 'package:workterms/data/scenario_data.dart';
+import 'package:workterms/data/content/quiz_data.dart';
+import 'package:workterms/data/content/scenario_data.dart';
 
 void main() {
   group('Glossary data', () {

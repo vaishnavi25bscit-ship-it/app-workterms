@@ -1,6 +1,6 @@
 import 'package:web/web.dart' as web;
 
-import 'apk_info.dart';
+import 'package:workterms/core/utils/apk_info.dart';
 
 /// The browser build serves the signed APK from `downloads/` next to the app,
 /// so a download can be triggered straight from the browser.

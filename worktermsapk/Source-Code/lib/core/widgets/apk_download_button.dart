@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import '../utils/apk_download.dart';
-import '../utils/apk_info.dart';
+import 'package:workterms/core/theme/app_colors.dart';
+import 'package:workterms/core/utils/apk_download.dart';
+import 'package:workterms/core/utils/apk_info.dart';
 
 /// Web-only call-to-action that downloads the signed Android APK hosted with
 /// the web build (`web/downloads/WORKTERMS-v1.0.0-release.apk`).

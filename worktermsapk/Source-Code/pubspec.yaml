@@ -31,13 +31,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
   provider: ^6.1.6
   shared_preferences: ^2.5.6
   crypto: ^3.0.8
-  intl: ^0.20.3
   # Used only by the web build to trigger the APK download from the browser.
   web: ^1.1.2
 
