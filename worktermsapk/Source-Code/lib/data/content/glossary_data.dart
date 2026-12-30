@@ -41,6 +41,15 @@ List<GlossaryTerm> relatedTermsFor(GlossaryTerm term) {
   return related;
 }
 
+/// Curated featured terms shown on the home dashboard.
+List<GlossaryTerm> featuredGlossaryTerms({int limit = 8}) {
+  final List<GlossaryTerm> featured = kGlossaryTerms
+      .where((GlossaryTerm term) => term.featured)
+      .toList(growable: false)
+    ..sort((GlossaryTerm a, GlossaryTerm b) => a.term.compareTo(b.term));
+  return featured.take(limit).toList(growable: false);
+}
+
 /// A deterministic featured term so the daily pick is stable for the day.
 GlossaryTerm termOfTheDay([DateTime? date]) {
   final DateTime day = date ?? DateTime.now();

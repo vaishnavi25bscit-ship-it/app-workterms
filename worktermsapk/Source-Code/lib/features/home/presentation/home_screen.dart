@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:workterms/app/routing/app_routes.dart';
 import 'package:workterms/core/theme/app_colors.dart';
+import 'package:workterms/core/theme/app_tokens.dart';
 import 'package:workterms/core/widgets/animated_reveal.dart';
 import 'package:workterms/core/widgets/apk_download_button.dart';
 import 'package:workterms/core/widgets/app_buttons.dart';
@@ -41,10 +42,14 @@ class HomeScreen extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final GlossaryTerm daily = termOfTheDay();
     final GlossaryCategory dailyCategory = categoryById(daily.categoryId);
+    final List<GlossaryTerm> featured = featuredGlossaryTerms();
     final List<GlossaryTerm> recents = learning.recentlyViewed
         .map(termById)
         .whereType<GlossaryTerm>()
         .toList(growable: false);
+    final double gutter = AppBreakpoints.horizontalPadding(
+      MediaQuery.sizeOf(context).width,
+    );
 
     return SafeArea(
       bottom: false,
@@ -55,7 +60,7 @@ class HomeScreen extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1140),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
+                  padding: EdgeInsets.fromLTRB(gutter, 18, gutter, 36),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -103,6 +108,30 @@ class HomeScreen extends StatelessWidget {
                           category: dailyCategory,
                         ),
                       ),
+                      if (featured.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 26),
+                        SectionHeader(
+                          title: 'Featured terms',
+                          subtitle:
+                              'Essential salary, probation and notice terms at a glance.',
+                          actionLabel: 'Search',
+                          onAction: () => onSelectTab(1),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 122,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
+                            itemCount: featured.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (BuildContext context, int index) {
+                              return _FeaturedTermCard(term: featured[index]);
+                            },
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 26),
                       SectionHeader(
                         title: 'Explore by category',
@@ -898,6 +927,87 @@ class _CategoryCard extends StatelessWidget {
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     fontSize: 10,
                   ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeaturedTermCard extends StatelessWidget {
+  const _FeaturedTermCard({required this.term});
+
+  final GlossaryTerm term;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final GlossaryCategory category = categoryById(term.categoryId);
+    return PressableScale(
+      onTap: () => AppNavigator.toTerm(context, term.id),
+      child: Container(
+        width: 208,
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: AppRadii.extraLarge,
+          border: Border.all(color: p.border),
+          boxShadow: AppShadows.soft(p.shadow),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: category.accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(
+                    category.icon,
+                    size: 14,
+                    color: category.accent,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    category.shortName.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontSize: 9,
+                          letterSpacing: 0.8,
+                          color: category.accent,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 7),
+            Text(
+              term.term,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 3),
+            Expanded(
+              child: Text(
+                term.simpleExplanation,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 10.5,
+                      height: 1.35,
+                    ),
+              ),
             ),
           ],
         ),
