@@ -14,12 +14,22 @@ class AppColors {
   static const Color goldDark = Color(0xFFA97F24);
 
   static const Color ivory = Color(0xFFF6F4EE);
+  static const Color parchment = Color(0xFFF2EBDD);
   static const Color white = Colors.white;
   static const Color slate = Color(0xFF516079);
+  static const Color ink = Color(0xFF101B2E);
+  static const Color emerald = Color(0xFF0F766E);
   static const Color success = Color(0xFF18855B);
   static const Color danger = Color(0xFFC8403A);
   static const Color warning = Color(0xFFD47B16);
   static const Color info = Color(0xFF2C6FD1);
+
+  /// Prestige seal gradient used for legal-awareness hero accents.
+  static const LinearGradient legalSealGradient = LinearGradient(
+    colors: <Color>[Color(0xFF102E5B), Color(0xFF0A1F44), Color(0xFF05152E)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 
   static const LinearGradient goldGradient = LinearGradient(
     colors: <Color>[Color(0xFFF5DF9F), gold, Color(0xFFC59634)],
